@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>License Management - IntelliWorks  Smart Workplace Builder</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Palette (user requested only these colors used for accents) */
+        :root{
+          --dark:#1e3c61;   /* primary dark */
+          --teal-light:#61c4ca; /* light */
+          --teal-mid:#2c99b7; /* mid */
+          --bg: #ffffff;
+          --card-bg: #fff;
+          --muted: rgba(30,60,97,0.7);
+        }
+        *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+        body{margin:0;background:linear-gradient(180deg,var(--teal-light) 0%, #ffffff 120%);min-height:100vh;color:var(--dark)}
+        .app-container{display:flex;min-height:100vh}
+        
+        /* Sidebar */
+        .sidebar{
+          width:260px;background:linear-gradient(180deg,var(--dark),var(--teal-mid));
+          color:white;padding:22px 18px;display:flex;flex-direction:column;gap:12px;
+        }
+        .sidebar-header{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+        .sidebar-header i{font-size:22px;color:var(--teal-light)}
+        .nav-menu{margin-top:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+        .nav-menu ul{list-style:none;padding:0;margin:0}
+        .nav-menu li{margin:8px 0}
+        .nav-menu a{display:flex;gap:10px;align-items:center;text-decoration:none;color:rgba(255,255,255,0.95);padding:8px;border-radius:8px}
+        .nav-menu a:hover{background:rgba(255,255,255,0.06)}
+        .nav-item.active a{background:rgba(255,255,255,0.08)}
+        .sidebar-logout{margin-top:16px}
+        .logout-btn{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.12);color:white;padding:10px;border-radius:8px;cursor:pointer}
+        
+        /* Main content */
+        .main-content{flex:1;padding:28px}
+        
+        /* Responsive */
+        @media (max-width:900px){
+          .sidebar{display:none}
+          .app-container{flex-direction:column}
+          .main-content{padding:18px}
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-cloud"></i>
+                <span>IntelliWorks  Smart Workplace Builder</span>
+            </div>
+            <nav class="nav-menu">
+                <ul>
+                    <li class="nav-item"><a href="dashboard.html"><i class="fas fa-server"></i><span>Dashboard</span></a></li>
+                    <li class="nav-item"><a href="chat.html"><i class="fas fa-comments"></i><span>Chat Assistant</span></a></li>
+                    <li class="nav-item"><a href="appstore.html"><i class="fas fa-th-large"></i><span>App Store</span></a></li>
+                    <li class="nav-item"><a href="costs.html"><i class="fas fa-chart-line"></i><span>Cost Tracker</span></a></li>
+                    <li class="nav-item active"><a href="users.html"><i class="fas fa-user-shield"></i><span>License Manager</span></a></li>
+                    <li class="nav-item"><a href="notifications.html"><i class="fas fa-bell"></i><span>Notifications</span></a></li>
+                </ul>
+                <div class="sidebar-logout">
+                    <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <section class="view active">
+                <div class="license-header">
+                    <h2><i class="fas fa-key"></i> Software License Management</h2>
+                    <button class="connect-account-btn"><i class="fas fa-link"></i> Connect Account</button>
+                </div>
+
+                <!-- Subscription Plans -->
+                <div class="subscription-plans">
+                    <div class="plans-header">
+                        <h3><i class="fas fa-crown"></i> Choose Your Plan</h3>
+                        <p>Select the perfect plan for your cloud infrastructure needs</p>
+                    </div>
+                    <div class="plans-container">
+                        <div class="plans-grid" id="plans-grid">
+                            <!-- Plans will be loaded from backend -->
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- License Requirements -->
+                <div class="license-requirements">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Pending License Requirements</h3>
+                    <div class="requirements-list" id="requirements-list">
+                        <!-- License requirements will be populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Manage Subscriptions Button -->
+                <div class="manage-subscriptions-section">
+                    <div class="section-header">
+                        <h3><i class="fas fa-credit-card"></i> Active Subscriptions</h3>
+                        <button class="manage-subscriptions-btn" onclick="showManageSubscriptions()">Manage Subscriptions</button>
+                    </div>
+                </div>
+                
+                <!-- Manage Subscriptions Modal -->
+                <div id="manage-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Manage Subscriptions</h3>
+                            <button class="close-btn" onclick="closeManageModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <table class="subscription-table">
+                                <thead>
+                                    <tr>
+                                        <th>Tier</th>
+                                        <th>Type</th>
+                                        <th>Maximum Instances</th>
+                                        <th>Maximum Instance per User</th>
+                                        <th>Cost per Hour</th>
+                                        <th>Cost per Month</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subscription-table-body">
+                                    <!-- Table rows will be populated by JS -->
+                                </tbody>
+                            </table>
+                            <div class="payment-section">
+                                <button class="proceed-payment-btn" onclick="proceedToPayment()">Proceed to Payment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- License History -->
+                <div class="license-history">
+                    <h3><i class="fas fa-history"></i> License Activity</h3>
+                    <div class="history-table">
+                        <table class="license-table">
+                            <thead>
+                                <tr>
+                                    <th>Software</th>
+                                    <th>Action</th>
+                                    <th>VM</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="license-history-body">
+                                <!-- License history will be populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="js/license-manager.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubscriptionPlans();
+        });
+        
+        let currentUserPlan = 'free'; // Global variable to track current plan
+        
+        async function loadSubscriptionPlans() {
+            try {
+                const userId = localStorage.getItem('userId') || 'user1';
+                console.log(`🔄 Loading plans for user ${userId}`);
+                
+                // Check localStorage first, then backend
+                currentUserPlan = localStorage.getItem('userPlan');
+                
+                if (!currentUserPlan) {
+                    const subResponse = await fetch(`/api/user-subscription/${userId}`);
+                    if (subResponse.ok) {
+                        const subscription = await subResponse.json();
+                        currentUserPlan = subscription.subscription_type || 'free';
+                        localStorage.setItem('userPlan', currentUserPlan);
+                    } else {
+                        currentUserPlan = 'free';
+                    }
+                }
+                
+                console.log(`💾 Current plan: ${currentUserPlan}`);
+                
+                const response = await fetch('/api/subscription-plans');
+                if (response.ok) {
+                    const plans = await response.json();
+                    displayPlans(plans);
+                }
+            } catch (error) {
+                console.error('Error loading plans:', error);
+                currentUserPlan = 'free';
+            }
+        }
+        
+
+        
+        function displayPlans(plans) {
+            const grid = document.getElementById('plans-grid');
+            console.log(`🎨 Frontend: Displaying plans with current plan: ${currentUserPlan}`);
+            
+            grid.innerHTML = plans.map((plan, index) => {
+                const isCurrentPlan = plan.type === currentUserPlan;
+                console.log(`Plan ${plan.type}: current=${isCurrentPlan}`);
+                
+                return `
+                <div class="plan-card ${plan.type === 'pro' ? 'popular' : ''}" data-plan="${plan.type}">
+                    ${plan.popular ? '<div class="popular-badge"><i class="fas fa-star"></i> Most Popular</div>' : ''}
+                    <div class="plan-header ${isCurrentPlan ? 'current-plan-header' : ''}">
+                        <div class="plan-icon">
+                            <i class="fas ${plan.type === 'free' ? 'fa-gift' : plan.type === 'basic' ? 'fa-box' : plan.type === 'pro' ? 'fa-rocket' : 'fa-crown'}"></i>
+                        </div>
+                        <h4 class="plan-name">${plan.name}</h4>
+                        <div class="plan-price">
+                            ${typeof plan.price === 'string' ? 
+                                `<span class="amount">${plan.price}</span>` :
+                                `<span class="currency">$</span><span class="amount">${plan.price}</span><span class="period">/month</span>`
+                            }
+                        </div>
+                        ${typeof plan.price === 'number' && plan.price > 0 ? '<div class="plan-savings">Save 20% annually</div>' : ''}
+                    </div>
+                    <div class="plan-features">
+                        ${plan.features.map(feature => `
+                            <div class="feature-item ${feature.included ? 'included' : 'excluded'}">
+                                <i class="fas ${feature.included ? 'fa-check-circle' : 'fa-times-circle'}"></i>
+                                <span>${feature.name}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="plan-footer">
+                        ${isCurrentPlan ? 
+                            '<button class="plan-btn btn-current" disabled>Current Plan</button>' :
+                            `<button class="plan-btn ${plan.type === 'pro' ? 'btn-primary' : plan.type === 'enterprise' ? 'btn-premium' : plan.type === 'basic' ? 'btn-primary' : 'btn-secondary'}" onclick="selectPlan('${plan.type}')" ${plan.type === 'enterprise' ? 'onclick="contactSales()"' : ''}>
+                                ${plan.type === 'free' ? 'Select Free Plan' : plan.type === 'enterprise' ? 'Contact Sales' : 'Upgrade Now'}
+                            </button>`
+                        }
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+        
+        async function selectPlan(planType) {
+            const userId = localStorage.getItem('userId') || 'user1';
+            console.log(`📝 Frontend: Selecting plan ${planType} for user ${userId}`);
+            
+            try {
+                const response = await fetch('/api/update-subscription', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId, planType })
+                });
+                
+                const result = await response.json();
+                console.log(`📤 Frontend: API response:`, result);
+                
+                if (response.ok && result.success) {
+                    // Force update current plan immediately
+                    currentUserPlan = result.subscription_type || planType;
+                    localStorage.setItem('userPlan', currentUserPlan);
+                    localStorage.setItem('userId', userId);
+                    
+                    console.log(`✅ Frontend: Plan force updated to ${currentUserPlan}`);
+                    
+                    // Immediately refresh display with current data
+                    const plansResponse = await fetch('/api/subscription-plans');
+                    if (plansResponse.ok) {
+                        const plans = await plansResponse.json();
+                        displayPlans(plans);
+                    }
+                    
+                    alert(`Successfully upgraded to ${planType.charAt(0).toUpperCase() + planType.slice(1)} plan!`);
+                    
+                    if (['basic', 'pro', 'enterprise'].includes(planType)) {
+                        setTimeout(() => {
+                            alert('Chat Assistant is now available! Visit the Chat page.');
+                        }, 500);
+                    }
+                } else {
+                    alert('Failed to update subscription: ' + (result.message || 'Unknown error'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error updating subscription.');
+            }
+        }
+        
+
+        
+        async function showManageSubscriptions() {
+            try {
+                const response = await fetch('/api/subscription-tiers');
+                if (response.ok) {
+                    const tiers = await response.json();
+                    displaySubscriptionTable(tiers);
+                    document.getElementById('manage-modal').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading subscription tiers:', error);
+            }
+        }
+        
+        function closeManageModal() {
+            document.getElementById('manage-modal').style.display = 'none';
+        }
+        
+        function displaySubscriptionTable(tiers) {
+            const tbody = document.getElementById('subscription-table-body');
+            tbody.innerHTML = tiers.map(tier => `
+                <tr>
+                    <td>${tier.tier}</td>
+                    <td>${tier.type}</td>
+                    <td>${tier.maxInstances === -1 ? 'Unlimited' : tier.maxInstances}</td>
+                    <td>${tier.maxInstancesPerUser === -1 ? 'Unlimited' : tier.maxInstancesPerUser}</td>
+                    <td>${typeof tier.costPerHour === 'string' ? tier.costPerHour : '$' + tier.costPerHour.toFixed(4)}</td>
+                    <td>${typeof tier.costPerMonth === 'string' ? tier.costPerMonth : '$' + tier.costPerMonth}</td>
+                </tr>
+            `).join('');
+        }
+        
+        function proceedToPayment() {
+            alert('Redirecting to payment gateway...');
+            closeManageModal();
+        }
+        
+        function contactSales() {
+            alert('Contact our sales team at sales@company.com for Enterprise pricing.');
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'loginsignup.html';
+        }
+    </script>
+    
+
+</body>
+</html>

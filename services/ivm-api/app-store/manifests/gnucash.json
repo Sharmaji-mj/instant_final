@@ -1,0 +1,17 @@
+{
+  "id": "gnucash",
+  "name": "GnuCash",
+  "version": "5.x",
+  "os": [
+    "ubuntu"
+  ],
+  "cpu_ram_hint": "2 vCPU / 4 GB RAM",
+  "install_time_min": 5,
+  "source": {
+    "url": "https://downloads.sourceforge.net/project/gnucash/gnucash%205.6/gnucash-5.6.tar.bz2",
+    "sha256": "<sha>"
+  },
+  "install": {
+    "script": "apt-get update && apt-get install -y gnucash"
+  }
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Role Switching</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .role-card { 
+            border: 1px solid #ddd; 
+            padding: 20px; 
+            margin: 10px; 
+            border-radius: 8px; 
+            display: inline-block;
+            width: 300px;
+        }
+        button { 
+            background: #007acc; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            margin: 5px;
+        }
+        button:hover { background: #005a9e; }
+        .current-role { background: #f0f8ff; border-color: #007acc; }
+    </style>
+</head>
+<body>
+    <h1>Test Chat Roles</h1>
+    <p>Click a role to set it, then open chat.html to see the difference</p>
+
+    <div class="role-card" id="user-card">
+        <h3>👤 Regular User</h3>
+        <p>• Can request VMs through chat</p>
+        <p>• Gets VM creation assistance</p>
+        <p>• Focused on personal VM needs</p>
+        <button onclick="setRole('user')">Set as User</button>
+    </div>
+
+    <div class="role-card" id="admin-card">
+        <h3>👨‍💼 Admin</h3>
+        <p>• Can view all user requests</p>
+        <p>• Toggle between chat and monitoring</p>
+        <p>• Gets admin-focused responses</p>
+        <button onclick="setRole('admin')">Set as Admin</button>
+    </div>
+
+    <div style="margin-top: 20px;">
+        <p><strong>Current Role:</strong> <span id="current-role">Not set</span></p>
+        <button onclick="openChat()">Open Chat Interface</button>
+        <button onclick="clearRole()">Clear Role</button>
+    </div>
+
+    <script>
+        function setRole(role) {
+            if (role === 'admin') {
+                localStorage.setItem('isAdmin', 'true');
+                localStorage.setItem('userId', 'admin1');
+                localStorage.setItem('userName', 'Admin User');
+            } else {
+                localStorage.setItem('isAdmin', 'false');
+                localStorage.setItem('userId', 'user1');
+                localStorage.setItem('userName', 'Regular User');
+            }
+            updateDisplay();
+            alert(`Role set to: ${role.toUpperCase()}\nNow open chat.html to see the difference!`);
+        }
+
+        function clearRole() {
+            localStorage.removeItem('isAdmin');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userName');
+            updateDisplay();
+        }
+
+        function openChat() {
+            window.open('frontend-ui-project/src/chat.html', '_blank');
+        }
+
+        function updateDisplay() {
+            const isAdmin = localStorage.getItem('isAdmin');
+            const currentRole = document.getElementById('current-role');
+            
+            // Reset cards
+            document.getElementById('user-card').classList.remove('current-role');
+            document.getElementById('admin-card').classList.remove('current-role');
+            
+            if (isAdmin === 'true') {
+                currentRole.textContent = 'Admin';
+                document.getElementById('admin-card').classList.add('current-role');
+            } else if (isAdmin === 'false') {
+                currentRole.textContent = 'User';
+                document.getElementById('user-card').classList.add('current-role');
+            } else {
+                currentRole.textContent = 'Not set';
+            }
+        }
+
+        // Update display on load
+        updateDisplay();
+    </script>
+</body>
+</html>

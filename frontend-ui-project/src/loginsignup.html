@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Signup - IntelliWorks  Smart Workplace Builder</title>
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e1e8ed;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--color-text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab-btn.active {
+            color: var(--color-secondary);
+            border-bottom-color: var(--color-secondary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-cloud"></i>
+                <h1>IntelliWorks  Smart Workplace Builder</h1>
+                <p>Welcome back</p>
+            </div>
+            
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="switchTab('signin')">Sign In</button>
+                <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+            
+            <!-- Sign In Tab -->
+            <div class="tab-content active" id="signin-tab">
+                <form class="auth-form" id="signin-form">
+                    <div class="form-group">
+                        <label for="signin-userid">User ID</label>
+                        <input type="text" id="signin-userid" name="userid" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <input type="password" id="signin-password" name="password" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <i class="fas fa-sign-in-alt"></i> Sign In
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Sign Up Tab -->
+            <div class="tab-content" id="signup-tab">
+                <form class="auth-form" id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-username">Username</label>
+                        <input type="text" id="signup-username" name="username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-userid">User ID</label>
+                        <input type="text" id="signup-userid" name="userid" readonly placeholder="Will be auto-generated" style="background-color: #f8f9fa; font-weight: 600; color: #1e3c61;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" name="password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-confirm-password">Confirm Password</label>
+                        <input type="password" id="signup-confirm-password" name="confirm-password" required>
+                    </div>
+                    
+                    <button type="submit" class="auth-btn">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- <script>
+        // Tab switching functionality
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab + '-tab').classList.add('active');
+            
+            // Update header text
+            const headerText = document.querySelector('.auth-header p');
+            headerText.textContent = tab === 'signin' ? 'Welcome back' : 'Create your account';
+        }
+        
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('signin-form').addEventListener('submit', handleSignin);
+            document.getElementById('signup-form').addEventListener('submit', handleSignup);
+            setupPasswordValidation();
+        });
+
+        async function handleSignin(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const data = {
+                userid: formData.get('userid'),
+                password: formData.get('password')
+            };
+            
+            const submitBtn = event.target.querySelector('.auth-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/signin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    localStorage.setItem('authToken', result.token);
+                    localStorage.setItem('userId', result.userId);
+                    localStorage.setItem('isAdmin', result.isAdmin ? 'true' : 'false');
+                    
+                    // Redirect admin users to admin dashboard
+                    if (result.isAdmin) {
+                        window.location.href = 'admindashboard.html';
+                    } else {
+                        window.location.href = 'dashboard.html';
+                    }
+                } else {
+                    showError(result.message || 'Sign in failed');
+                }
+                
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+            }
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirm-password');
+            
+            if (password !== confirmPassword) {
+                showError('Passwords do not match');
+                return;
+            }
+            
+            const data = {
+                name: formData.get('name'),
+                username: formData.get('username'),
+                email: formData.get('email'),
+                password: password
+            };
+            
+            const submitBtn = event.target.querySelector('.auth-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('signup-userid').value = result.userId;
+                    alert(`Account created successfully!\n\nYour User ID is: ${result.userId}\n\nPlease save this User ID - you will need it to sign in.`);
+                    document.getElementById('signin-userid').value = result.userId;
+                    switchTab('signin');
+                } else {
+                    showError(result.message || 'Sign up failed');
+                }
+                
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Sign Up';
+            }
+        }
+
+        function setupPasswordValidation() {
+            const confirmPasswordInput = document.getElementById('signup-confirm-password');
+            confirmPasswordInput.addEventListener('input', function() {
+                const password = document.getElementById('signup-password').value;
+                const confirmPassword = this.value;
+                
+                if (confirmPassword && password !== confirmPassword) {
+                    this.classList.add('error');
+                } else {
+                    this.classList.remove('error');
+                }
+            });
+        }
+
+        function showError(message) {
+            const existingErrors = document.querySelectorAll('.error-message');
+            existingErrors.forEach(error => error.remove());
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            
+            const activeTab = document.querySelector('.tab-content.active');
+            const form = activeTab.querySelector('.auth-form');
+            form.parentNode.insertBefore(errorDiv, form.nextSibling);
+            
+            // Auto-remove error after 5 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+    </script> -->
+    <script>
+    // Tab switching functionality
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tab + '-tab').classList.add('active');
+        
+        const headerText = document.querySelector('.auth-header p');
+        headerText.textContent = tab === 'signin' ? 'Welcome back' : 'Create your account';
+    }
+    
+    // API Configuration - UPDATED PORT
+    const API_BASE_URL = '/api';
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('signin-form').addEventListener('submit', handleSignin);
+        document.getElementById('signup-form').addEventListener('submit', handleSignup);
+        setupPasswordValidation();
+    });
+
+    async function handleSignin(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const data = {
+            userid: formData.get('userid'),
+            password: formData.get('password')
+        };
+        
+        const submitBtn = event.target.querySelector('.auth-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Signing In...';
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/signin`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                localStorage.setItem('authToken', result.token);
+                localStorage.setItem('userId', result.userId);
+                localStorage.setItem('username', result.username);
+                localStorage.setItem('isAdmin', result.isAdmin ? 'true' : 'false');
+                
+                if (result.isAdmin) {
+                    window.location.href = 'admindashboard.html';
+                } else {
+                    window.location.href = 'dashboard.html';
+                }
+            } else {
+                showError(result.message || 'Sign in failed');
+            }
+            
+        } catch (error) {
+            console.error('Signin error:', error);
+            showError('Network error. Please check if the server is running.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Sign In';
+        }
+    }
+
+    async function handleSignup(event) {
+        event.preventDefault();
+        
+        const formData = new FormData(event.target);
+        const password = formData.get('password');
+        const confirmPassword = formData.get('confirm-password');
+        
+        if (password !== confirmPassword) {
+            showError('Passwords do not match');
+            return;
+        }
+        
+        const data = {
+            name: formData.get('name'),
+            username: formData.get('username'),
+            email: formData.get('email'),
+            password: password
+        };
+        
+        const submitBtn = event.target.querySelector('.auth-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            
+            if (response.ok) {
+                document.getElementById('signup-userid').value = result.userId;
+                alert(`Account created successfully!\n\nYour User ID is: ${result.userId}\n\nPlease save this User ID - you will need it to sign in.`);
+                document.getElementById('signin-userid').value = result.userId;
+                
+                // Switch to signin tab
+                document.querySelectorAll('.tab-btn')[0].click();
+            } else {
+                showError(result.message || 'Sign up failed');
+            }
+            
+        } catch (error) {
+            console.error('Signup error:', error);
+            showError('Network error. Please check if the server is running.');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-user-plus"></i> Sign Up';
+        }
+    }
+
+    function setupPasswordValidation() {
+        const confirmPasswordInput = document.getElementById('signup-confirm-password');
+        confirmPasswordInput.addEventListener('input', function() {
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword && password !== confirmPassword) {
+                this.classList.add('error');
+            } else {
+                this.classList.remove('error');
+            }
+        });
+    }
+
+    function showError(message) {
+        const existingErrors = document.querySelectorAll('.error-message');
+        existingErrors.forEach(error => error.remove());
+        
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.style.cssText = 'background: #fee; color: #c33; padding: 10px; border-radius: 5px; margin: 10px 0;';
+        errorDiv.textContent = message;
+        
+        const activeTab = document.querySelector('.tab-content.active');
+        const form = activeTab.querySelector('.auth-form');
+        form.parentNode.insertBefore(errorDiv, form);
+        
+        setTimeout(() => {
+            if (errorDiv.parentNode) {
+                errorDiv.remove();
+            }
+        }, 5000);
+        
+    }
+</script>
+</body>
+</html>

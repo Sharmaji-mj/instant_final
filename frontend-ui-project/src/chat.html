@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IntelliWorks  Smart Workplace Builder</title>
+ 
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+ 
+  <style>
+    /* Palette (user requested only these colors used for accents) */
+    :root{
+      --dark:#1e3c61;   /* primary dark */
+      --teal-light:#61c4ca; /* light */
+      --teal-mid:#2c99b7; /* mid */
+      --bg: #ffffff;
+      --card-bg: #fff;
+      --muted: rgba(30,60,97,0.7);
+    }
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    body{margin:0;background:linear-gradient(180deg,var(--teal-light) 0%, #ffffff 120%);min-height:100vh;color:var(--dark)}
+    .app-container{display:flex;min-height:100vh}
+    
+    /* Sidebar */
+    .sidebar{
+      width:260px;background:linear-gradient(180deg,var(--dark),var(--teal-mid));
+      color:white;padding:22px 18px;display:flex;flex-direction:column;gap:12px;
+    }
+    .sidebar-header{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+    .sidebar-header i{font-size:22px;color:var(--teal-light)}
+    .nav-menu{margin-top:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+    .nav-menu ul{list-style:none;padding:0;margin:0}
+    .nav-menu li{margin:8px 0}
+    .nav-menu a{display:flex;gap:10px;align-items:center;text-decoration:none;color:rgba(255,255,255,0.95);padding:8px;border-radius:8px}
+    .nav-menu a:hover{background:rgba(255,255,255,0.06)}
+    .nav-item.active a{background:rgba(255,255,255,0.08)}
+    .instances-section{margin-top:20px;flex:1}
+    .instances-section h4{color:rgba(255,255,255,0.9);font-size:14px;margin:0 0 10px 0;display:flex;align-items:center;gap:8px}
+    .instances-section ul{list-style:none;padding:0;margin:0}
+    .instances-section li{margin:4px 0;padding:8px;border-radius:6px;cursor:pointer;color:rgba(255,255,255,0.8);font-size:13px;transition:all 0.2s}
+    .instances-section li:hover{background:rgba(255,255,255,0.06)}
+    .instances-section li.active{background:rgba(255,255,255,0.1);color:white}
+    .instances-section .loading{text-align:center;color:rgba(255,255,255,0.5);font-style:italic}
+    .sidebar-logout{margin-top:16px}
+    .logout-btn{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.12);color:white;padding:10px;border-radius:8px;cursor:pointer}
+    
+    .main-content{flex:1;padding:28px}
+    
+    /* Responsive */
+    @media (max-width:900px){
+      .sidebar{display:none}
+      .app-container{flex-direction:column}
+      .main-content{padding:18px}
+      .chat-layout{flex-direction:column}
+      .apps-sidebar{width:100%;margin-top:16px}
+    }
+    
+    .chat-layout{display:flex;gap:16px;max-width:1200px;margin:0 auto}
+    .chat-interface{flex:1;background:var(--card-bg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.06);overflow:hidden}
+    .chat-header{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--muted)}
+    .ai-avatar{width:36px;height:36px}
+    .chat-window{height:65vh;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#fbfdff}
+    .message-bubble{max-width:80%}
+    .user-message .bubble-content{background:#e2e8f0;color:#111;padding:10px 12px;border-radius:12px 12px 0 12px;white-space:pre-wrap}
+    .ai-message .bubble-content{background:var(--dark);color:#fff;padding:10px 12px;border-radius:12px 12px 12px 0;white-space:pre-wrap}
+    .chat-input-area{display:flex;gap:8px;padding:12px;border-top:1px solid var(--muted);background:#fff}
+    .apps-sidebar{width:280px;background:var(--card-bg);border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.06);padding:16px}
+    .apps-sidebar .sidebar-header{margin-bottom:16px;color:var(--dark)}
+    .apps-sidebar h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+    .chat-info{max-height:65vh;overflow-y:auto}
+    .info-text{padding:16px;background:#f8f9fa;border-radius:8px;color:var(--muted);font-size:14px;line-height:1.4;text-align:center}
+    .instance-info{padding:12px;background:#e8f4f8;border-radius:8px;margin-bottom:12px}
+    .instance-info h4{margin:0 0 8px 0;color:var(--dark);font-size:14px}
+    .instance-info p{margin:0;font-size:12px;color:var(--muted)}
+    .loading{text-align:center;color:var(--muted);padding:20px}
+    .chat-input-area textarea{flex:1;resize:none;height:52px;padding:10px;border:1px solid #e5e7eb;border-radius:10px}
+    .chat-input-area button{border:none;background:var(--dark);color:#fff;padding:0 16px;border-radius:10px;cursor:pointer}
+    .typing-indicator .bubble-content i{opacity:.8;margin-right:4px}
+    .vm-card{border:1px solid var(--muted);border-radius:12px;padding:12px 14px;background:#fff;color:#111;box-shadow:0 4px 14px rgba(0,0,0,0.06)}
+    .vm-summary{margin:6px 0 0 16px;padding:0}
+    .vm-summary li{margin:4px 0}
+    .vm-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .btn{border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .btn-primary{background:var(--dark);color:#fff}
+    .btn-secondary{background:#e2e8f0;color:#111}
+    .btn-link{background:transparent;color:#334155;text-decoration:underline}
+    .toast{position:fixed;right:16px;bottom:16px;background:#111827;color:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.2);display:none}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .app-suggestions{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+    .app-suggestion-card{background:rgba(255,255,255,0.1);border-radius:8px;padding:12px;border:1px solid rgba(255,255,255,0.2)}
+    .app-suggestion-card h4{margin:0 0 5px 0;color:white}
+    .app-suggestion-card p{margin:0 0 10px 0;color:rgba(255,255,255,0.8);font-size:12px}
+    .install-app-btn{background:var(--teal-light);color:white;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+    .install-app-btn:hover{background:var(--teal-mid)}
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fas fa-cloud"></i>
+      <span>IntelliWorks  Smart Workplace Buil</span>
+    </div>
+    <nav class="nav-menu">
+      <ul>
+        <li class="nav-item"><a href="dashboard.html"><i class="fas fa-arrow-left"></i><span>Back to Dashboard</span></a></li>
+      </ul>
+      <div class="instances-section">
+        <h4><i class="fas fa-server"></i> Your Instances</h4>
+        <ul id="instances-list">
+          <li class="loading">Loading instances...</li>
+        </ul>
+      </div>
+      <div class="sidebar-logout">
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      </div>
+    </nav>
+  </aside>
+ 
+  <main class="main-content">
+    <section class="view active">
+      <div class="chat-layout">
+        <div class="chat-interface">
+          <div class="chat-header">
+            <img src="https://cdn-icons-png.flaticon.com/512/4712/4712109.png" alt="AI" class="ai-avatar">
+            <span id="chat-welcome-text">Hello! I can help you pick and launch the right AWS VM. What do you need?</span>
+            <button onclick="startNewChat()" style="margin-left:auto;padding:6px 12px;background:var(--teal-mid);color:white;border:none;border-radius:6px;cursor:pointer;font-size:12px">
+              <i class="fas fa-plus"></i> New Chat
+            </button>
+          </div>
+          <div class="chat-window" id="chat-window"></div>
+          <div class="chat-input-area">
+            <textarea id="chat-input" placeholder="e.g. Create an Ubuntu VM for Odoo (4 vCPU, 8GB)"></textarea>
+            <button id="send-btn" title="Send"><i class="fas fa-paper-plane"></i></button>
+          </div>
+        </div>
+        <div class="apps-sidebar">
+          <div class="sidebar-header">
+            <h3><i class="fas fa-comments"></i> <span id="current-instance">General Chat</span></h3>
+          </div>
+          <div class="chat-info" id="chat-info">
+            <div class="info-text">Select an instance from the sidebar to view its specific chat history, or continue with general VM assistance.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+ 
+<div id="toast" class="toast"></div>
+ 
+<script>
+  
+  const API_BASE = 'http://localhost:3002/api';
+ 
+  const api = {
+    async chat(message, userId) {
+      const r = await fetch(`${API_BASE}/chat`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ message, userId })
+      });
+      if (!r.ok) {
+        const body = await r.text().catch(()=> '');
+        throw new Error(`Chat API failed: ${r.status} ${body}`);
+      }
+      return r.json();
+    },
+    async launch(plan, userId) {
+      const r = await fetch(`${API_BASE}/aws/launch`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ ...plan, userId })
+      });
+      const out = await r.json().catch(()=> ({}));
+      if (!r.ok) throw new Error(out.error || `Launch failed (status ${r.status})`);
+      return out;
+    }
+  };
+</script>
+ 
+<script>
+  // ------- Chat page logic -------
+  let chatHistory = [];
+ 
+  let currentInstanceId = null;
+  
+  document.addEventListener('DOMContentLoaded', async () => {
+    const hasAccess = await checkSubscriptionAccess();
+    if (hasAccess) {
+      await loadInstances();
+      await loadChatHistory();
+      setWelcome();
+      wireEvents();
+      initWebSocket(); // optional
+    }
+  });
+  
+  async function checkSubscriptionAccess() {
+    try {
+      const userId = getCurrentUserId();
+      console.log(`🔍 Chat: Checking access for user ${userId}`);
+      
+      const response = await fetch(`/api/user-subscription/${userId}`);
+      if (response.ok) {
+        const subscription = await response.json();
+        const planType = subscription.subscription_type || subscription.type || 'free';
+        console.log(`💾 Chat: User has ${planType} plan`);
+        
+        if (planType === 'free') {
+          // Check if free trial period (1 day) has expired
+          const startDate = subscription.start_date ? new Date(subscription.start_date) : new Date();
+          const endDate = subscription.end_date ? new Date(subscription.end_date) : new Date(startDate.getTime() + 24 * 60 * 60 * 1000);
+          const now = new Date();
+          
+          const timeLeft = endDate - now;
+          const hoursLeft = Math.max(0, timeLeft / (1000 * 60 * 60));
+          
+          if (timeLeft <= 0) {
+            console.log(`❌ Chat: Free trial expired`);
+            showTrialExpired();
+            return false;
+          } else {
+            console.log(`✅ Chat: Free trial active (${hoursLeft.toFixed(1)} hours left)`);
+            showTrialWarning(hoursLeft / 24);
+            return true;
+          }
+        } else {
+          console.log(`✅ Chat: Access granted for ${planType} plan`);
+          return true;
+        }
+      } else {
+        console.log(`❌ Chat: Failed to fetch subscription, denying access`);
+        showAccessDenied();
+        return false;
+      }
+    } catch (error) {
+      console.error('Error checking subscription:', error);
+      showAccessDenied();
+      return false;
+    }
+  }
+  
+  function showAccessDenied() {
+    const chatWindow = document.getElementById('chat-window');
+    const inputArea = document.querySelector('.chat-input-area');
+    
+    chatWindow.innerHTML = `
+      <div class="access-denied" style="text-align: center; padding: 40px; color: #666;">
+        <i class="fas fa-lock" style="font-size: 48px; margin-bottom: 20px; color: #e74c3c;"></i>
+        <h3>Chat Assistant Access Restricted</h3>
+        <p>The Chat Assistant is available for Basic, Pro, and Enterprise plans only.</p>
+        <p>Please upgrade your subscription to access this feature.</p>
+        <a href="users.html" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #3498db; color: white; text-decoration: none; border-radius: 8px;">View Subscription Plans</a>
+      </div>
+    `;
+    
+    inputArea.style.display = 'none';
+  }
+  
+  function showTrialExpired() {
+    const chatWindow = document.getElementById('chat-window');
+    const inputArea = document.querySelector('.chat-input-area');
+    
+    chatWindow.innerHTML = `
+      <div class="access-denied" style="text-align: center; padding: 40px; color: #666;">
+        <i class="fas fa-clock" style="font-size: 48px; margin-bottom: 20px; color: #f39c12;"></i>
+        <h3>Free Trial Expired</h3>
+        <p>Your 1-day free trial of the Chat Assistant has expired.</p>
+        <p>Upgrade to Basic, Pro, or Enterprise to continue using the Chat Assistant.</p>
+        <a href="users.html" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #e74c3c; color: white; text-decoration: none; border-radius: 8px;">Upgrade Now</a>
+      </div>
+    `;
+    
+    inputArea.style.display = 'none';
+  }
+  
+  function showTrialWarning(daysLeft) {
+    const totalHours = daysLeft * 24;
+    const hoursLeft = Math.floor(totalHours);
+    const minutesLeft = Math.floor((totalHours % 1) * 60);
+    
+    const chatWindow = document.getElementById('chat-window');
+    const warningDiv = document.createElement('div');
+    warningDiv.style.cssText = 'background: #fff3cd; border: 1px solid #ffeaa7; color: #856404; padding: 12px; margin-bottom: 16px; border-radius: 8px; text-align: center;';
+    
+    let timeText = '';
+    if (hoursLeft > 0) {
+      timeText = `${hoursLeft}h ${minutesLeft}m`;
+    } else {
+      timeText = `${minutesLeft}m`;
+    }
+    
+    warningDiv.innerHTML = `
+      <i class="fas fa-exclamation-triangle"></i>
+      <strong>Free Trial:</strong> Chat Assistant access expires in ${timeText}.
+      <a href="users.html" style="color: #856404; text-decoration: underline; margin-left: 8px;">Upgrade now</a>
+    `;
+    
+    chatWindow.insertBefore(warningDiv, chatWindow.firstChild);
+  }
+ 
+  function getCurrentUserId() {
+    return localStorage.getItem('userId') || 'anonymous';
+  }
+  
+  async function loadChatHistory() {
+    try {
+      const userId = getCurrentUserId();
+      const response = await fetch(`${API_BASE}/history/${userId}`);
+      if (response.ok) {
+        const history = await response.json();
+        console.log(`📜 Loaded ${history.length} general chat messages`);
+        
+        // Clear existing chat window
+        const chatWindow = document.getElementById('chat-window');
+        chatWindow.innerHTML = '';
+        
+        // Restore general chat history
+        history.forEach(entry => {
+          if (entry.user) addMessageToChat(entry.user, 'user', false);
+          if (entry.ai) {
+            addMessageToChat(entry.ai, 'ai', false);
+            // Recreate VM confirmation card if it's a VM config message
+            if (entry.ai.includes('VM Configuration:')) {
+              recreateVMCard(entry.ai);
+            }
+          }
+        });
+        
+        chatHistory = history;
+        
+        // Always show welcome if no messages in chat window
+        if (history.length === 0) {
+          setWelcome();
+        }
+      }
+    } catch (error) {
+      console.log('No chat history found or error loading:', error.message);
+      chatHistory = [];
+      setWelcome(); // Show welcome if no history
+    }
+  }
+  
+  async function loadInstances() {
+    try {
+      const userId = getCurrentUserId();
+      const response = await fetch(`${API_BASE}/virtual-machines?userId=${userId}`);
+      if (response.ok) {
+        const vms = await response.json();
+        displayInstances(vms);
+      }
+    } catch (error) {
+      console.log('Error loading instances:', error.message);
+      document.getElementById('instances-list').innerHTML = '<li class="loading">No instances found</li>';
+    }
+  }
+  
+  function displayInstances(vms) {
+    const instancesList = document.getElementById('instances-list');
+    instancesList.innerHTML = '';
+    
+    if (!vms.length) {
+      instancesList.innerHTML = '<li class="loading">No instances found</li>';
+      return;
+    }
+    
+    vms.forEach(vm => {
+      const li = document.createElement('li');
+      li.innerHTML = `<i class="fas fa-server"></i> ${vm.name}`;
+      li.onclick = () => switchToInstance(vm.id, vm.name);
+      instancesList.appendChild(li);
+    });
+  }
+  
+  async function switchToInstance(instanceId, instanceName) {
+    currentInstanceId = instanceId;
+    
+    // Update active state
+    document.querySelectorAll('#instances-list li').forEach(li => li.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    // Update header
+    document.getElementById('current-instance').textContent = instanceName;
+    
+    // Load instance-specific chat history
+    await loadInstanceChatHistory(instanceId);
+    
+    // Update chat info
+    const chatInfo = document.getElementById('chat-info');
+    chatInfo.innerHTML = `
+      <div class="instance-info">
+        <h4><i class="fas fa-server"></i> ${instanceName}</h4>
+        <p>Instance-specific chat. Messages will be saved to this VM's history.</p>
+        <button onclick="switchToGeneralChat()" style="margin-top:8px;padding:4px 8px;background:var(--teal-mid);color:white;border:none;border-radius:4px;cursor:pointer;font-size:12px">
+          <i class="fas fa-arrow-left"></i> Back to General Chat
+        </button>
+      </div>
+    `;
+  }
+  
+  async function switchToGeneralChat() {
+    currentInstanceId = null;
+    
+    // Remove active state from instances
+    document.querySelectorAll('#instances-list li').forEach(li => li.classList.remove('active'));
+    
+    // Update header
+    document.getElementById('current-instance').textContent = 'General Chat';
+    
+    // Load general chat history
+    await loadChatHistory();
+    
+    // Update chat info
+    const chatInfo = document.getElementById('chat-info');
+    chatInfo.innerHTML = `
+      <div class="info-text">General VM assistance chat. Select an instance from the sidebar to view its specific chat history.</div>
+    `;
+  }
+  
+  async function loadInstanceChatHistory(instanceId) {
+    try {
+      const userId = getCurrentUserId();
+      const response = await fetch(`${API_BASE}/history/${userId}?instanceId=${instanceId}`);
+      if (response.ok) {
+        const history = await response.json();
+        
+        // Clear and restore instance-specific chat
+        const chatWindow = document.getElementById('chat-window');
+        chatWindow.innerHTML = '';
+        
+        history.forEach(entry => {
+          if (entry.user) addMessageToChat(entry.user, 'user', false);
+          if (entry.ai) {
+            addMessageToChat(entry.ai, 'ai', false);
+            // Recreate VM confirmation card if it's a VM config message
+            if (entry.ai.includes('VM Configuration:')) {
+              recreateVMCard(entry.ai);
+            }
+          }
+        });
+        
+        if (history.length === 0) {
+          addMessageToChat(`No previous conversations found for ${instanceId}. Start chatting about this instance!`, 'ai', false);
+        }
+      }
+    } catch (error) {
+      console.log('Error loading instance chat history:', error.message);
+    }
+  }
+ 
+  function wireEvents() {
+    const sendBtn = document.getElementById('send-btn');
+    const input = document.getElementById('chat-input');
+ 
+    sendBtn.addEventListener('click', sendMessage);
+    input.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+ 
+  function setWelcome() {
+    const chatWindow = document.getElementById('chat-window');
+    if (chatWindow.children.length === 0) {
+      addMessageToChat(
+`👋 Hi! I’m your AWS VM assistant.
+ 
+Try:
+• "Create a Windows VM for accounting"
+• "Ubuntu server for Odoo, 4 vCPU 8GB"
+• "Recommend a machine for ERPNext"
+• "Create Ubuntu small named web-01"`,
+        'ai',
+        false
+      );
+    }
+  }
+ 
+  function showTyping() {
+    const cw = document.getElementById('chat-window');
+    const d = document.createElement('div');
+    d.className = 'message-bubble ai-message typing-indicator';
+    d.id = 'typing';
+    d.innerHTML = '<div class="bubble-content"><i class="fas fa-circle"></i> <i class="fas fa-circle"></i> <i class="fas fa-circle"></i></div>';
+    cw.appendChild(d);
+    cw.scrollTop = cw.scrollHeight;
+  }
+ 
+  function hideTyping() {
+    const el = document.getElementById('typing');
+    if (el) el.remove();
+  }
+ 
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const message = input.value.trim();
+    if (!message) return;
+ 
+    addMessageToChat(message, 'user');
+    input.value = '';
+    showTyping();
+ 
+    try {
+      const userId = getCurrentUserId();
+      const result = await api.chat(message, userId);
+      hideTyping();
+ 
+      const aiResponse = result.reply || 'OK';
+      addMessageToChat(aiResponse, 'ai');
+      
+      // Save to database with current instance context
+      console.log(`Saving chat with instanceId: ${currentInstanceId}`);
+      await saveChatToDatabase(userId, message, aiResponse, currentInstanceId);
+      
+      // Update local chat history
+      chatHistory.push({ user: message, ai: aiResponse, timestamp: new Date().toISOString() });
+      
+      // Handle app suggestions
+      if (result.intent === 'app_suggestion' && result.apps) {
+        renderAppSuggestions(result.apps, result.canInstall);
+      }
+ 
+      // If backend proposes a plan, render confirm card
+      const vmPlan = result.vmPlan || result.vmDetails;
+      if ((result.canLaunch || result.requiresConfirmation) && vmPlan) {
+        renderVMConfirmationCard(vmPlan);
+        // Save confirmation card to chat history
+        const confirmText = `VM Configuration:\n• Name: ${vmPlan.name}\n• OS: ${vmPlan.os}\n• Size: ${vmPlan.size}\n• Region: ${vmPlan.region}\n• Storage: ${vmPlan.storageGb || 50} GB`;
+        await saveChatToDatabase(userId, '', confirmText, currentInstanceId);
+      }
+    } catch (err) {
+      console.error(err);
+      hideTyping();
+      addMessageToChat('Something went wrong. Please check your connection and try again.', 'ai');
+    }
+  }
+  
+  async function saveChatToDatabase(userId, userMessage, aiResponse, instanceId) {
+    try {
+      console.log(`💾 Saving chat: user=${userId}, instance=${instanceId || 'general'}`);
+      const response = await fetch(`${API_BASE}/save-chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, userMessage, aiResponse, instanceId })
+      });
+      if (response.ok) {
+        console.log('✅ Chat saved successfully');
+      } else {
+        console.log('❌ Failed to save chat:', response.status);
+      }
+    } catch (error) {
+      console.log('Failed to save chat:', error);
+    }
+  }
+  
+  async function associateConversationWithVM(instanceId) {
+    try {
+      const userId = getCurrentUserId();
+      console.log(`🔗 Associating conversation with VM ${instanceId}`);
+      
+      const response = await fetch(`${API_BASE}/associate-conversation`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, instanceId })
+      });
+      
+      if (response.ok) {
+        console.log('✅ Conversation associated with VM');
+      }
+    } catch (error) {
+      console.log('Failed to associate conversation:', error);
+    }
+  }
+ 
+  function addMessageToChat(text, type, save = true) {
+    const cw = document.getElementById('chat-window');
+    const d = document.createElement('div');
+    d.className = `message-bubble ${type}-message`;
+    d.innerHTML = `<div class="bubble-content"></div>`;
+    d.querySelector('.bubble-content').textContent = text;
+    cw.appendChild(d);
+    cw.scrollTop = cw.scrollHeight;
+  }
+ 
+  function renderAppSuggestions(apps, canInstall) {
+    const cw = document.getElementById('chat-window');
+    const d = document.createElement('div');
+    d.className = 'message-bubble ai-message';
+    d.innerHTML = `
+      <div class="bubble-content">
+        <div class="app-suggestions">
+          ${apps.length > 0 ? 
+            apps.map(app => `
+              <div class="app-suggestion-card">
+                <h4>${app.name}</h4>
+                <p>${app.description}</p>
+                <button class="install-app-btn" onclick="installApp('${app.name}')">
+                  <i class="fas fa-magic"></i> Auto Install
+                </button>
+              </div>
+            `).join('') : 
+            '<p>No apps found in store. I can help download from internet.</p>'
+          }
+        </div>
+      </div>
+    `;
+    cw.appendChild(d);
+    cw.scrollTop = cw.scrollHeight;
+  }
+  
+  async function installApp(appName) {
+    try {
+      const userId = getCurrentUserId();
+      const response = await fetch(`${API_BASE}/install-app`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ appName, vmId: currentInstanceId, userId })
+      });
+      const result = await response.json();
+      addMessageToChat(result.message, 'ai');
+      
+      // Refresh instances list to show updated apps
+      await loadInstances();
+    } catch (error) {
+      addMessageToChat('Failed to install app. Please try again.', 'ai');
+    }
+  }
+  
+  function renderVMConfirmationCard(vm) {
+    const plan = {
+      name: vm.name || `vm-${Date.now()}`,
+      os: vm.os || vm.operatingSystem || 'Ubuntu 22.04',
+      size: vm.size || vm.tier || 'Small',
+      region: vm.region || vm.cloud_region || 'eu-central-1',
+      storageGb: vm.storageGb || vm.diskGB || vm.storage_gb || 50,
+      allowInternet: vm.allowInternet !== false,
+      publicIp: vm.publicIp !== false,
+      apps: vm.apps || []
+    };
+ 
+    const cw = document.getElementById('chat-window');
+    const d = document.createElement('div');
+    d.className = 'message-bubble ai-message';
+    d.innerHTML = `
+      <div class="bubble-content">
+        <div class="vm-card">
+          <h4>Create this VM?</h4>
+          <ul class="vm-summary">
+            <li><strong>Name:</strong> ${plan.name}</li>
+            <li><strong>OS:</strong> ${plan.os}</li>
+            <li><strong>Size:</strong> ${plan.size}</li>
+            <li><strong>Region:</strong> ${plan.region}</li>
+            <li><strong>Disk:</strong> ${plan.storageGb} GB</li>
+            ${vm.instanceType ? `<li><strong>Instance:</strong> <span class="mono">${vm.instanceType}</span></li>` : ''}
+          </ul>
+          <div class="vm-actions">
+            <button class="btn btn-primary" id="confirm-deploy-btn">Confirm & Launch on AWS</button>
+            <button class="btn btn-secondary" id="cancel-vm-btn">Cancel</button>
+            <button class="btn btn-link" id="show-json-btn" title="Show plan JSON">Show plan</button>
+          </div>
+        </div>
+      </div>
+    `;
+    cw.appendChild(d);
+    cw.scrollTop = cw.scrollHeight;
+ 
+    document.getElementById('confirm-deploy-btn').onclick = () => confirmAndDeploy(plan);
+    document.getElementById('cancel-vm-btn').onclick = async () => {
+      const cancelMsg = 'Okay, cancelled that VM request.';
+      addMessageToChat(cancelMsg, 'ai');
+      await saveChatToDatabase(getCurrentUserId(), 'Cancel', cancelMsg, currentInstanceId);
+    };
+    document.getElementById('show-json-btn').onclick = async () => {
+      const jsonMsg = JSON.stringify(plan, null, 2);
+      addMessageToChat(jsonMsg, 'ai');
+      await saveChatToDatabase(getCurrentUserId(), 'Show plan', jsonMsg, currentInstanceId);
+    };
+  }
+ 
+  async function confirmAndDeploy(plan) {
+    try {
+      showToast('Launching on AWS…');
+      const userId = getCurrentUserId();
+      
+      let out;
+      if (plan.apps && plan.apps.length > 0) {
+        // Create application VM with auto-installed apps
+        const response = await fetch(`${API_BASE}/create-app-vm`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ vmPlan: plan, userId })
+        });
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.error || 'Failed to create application VM');
+        }
+        out = await response.json();
+      } else {
+        // Regular VM launch using AWS
+        out = await api.launch(plan, userId);
+      }
+      
+      hideToast();
+ 
+      const vm = out.vm || out;
+      const credentials = vm.credentials || {};
+      const launchMessage = out.message || `✅ Launched: ${vm.name} (ID: ${vm.instanceId})\n` +
+        `• OS: ${vm.os}\n` +
+        `• Size/Type: ${vm.size || ''} ${vm.instanceType ? `(${vm.instanceType})` : ''}\n` +
+        `• Region: ${vm.region}\n` +
+        `• Public IP: ${vm.publicIp || 'pending'}\n` +
+        `• Username: ${credentials.username || 'N/A'}\n` +
+        `• Password: ${credentials.password || 'N/A'}` +
+        (vm.apps && vm.apps.length > 0 ? `\n• Apps: ${vm.apps.join(', ')}` : '');
+      
+      addMessageToChat(launchMessage, 'ai');
+      
+      // Save launch result to chat history
+      await saveChatToDatabase(userId, 'Confirm & Launch on AWS', launchMessage, currentInstanceId);
+      
+      // Associate current conversation with the new VM instance
+      if (vm.instanceId) {
+        await associateConversationWithVM(vm.instanceId);
+      }
+      
+      // Refresh instances sidebar
+      await loadInstances();
+    } catch (e) {
+      console.error(e);
+      hideToast();
+      addMessageToChat(`Launch failed: ${e.message || e}`, 'ai');
+    }
+  }
+ 
+  function initWebSocket() {
+    try {
+      const ws = new WebSocket('ws://127.0.0.1:80/ws'); // optional
+      ws.onmessage = (ev) => {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'vm_deployed' && msg.vm) {
+            addMessageToChat(
+              `🔔 VM deployed: ${msg.vm.name} (${msg.vm.instanceType || 'type'}) in ${msg.vm.region || 'region'}`,
+              'ai'
+            );
+          }
+        } catch (_) {}
+      };
+      ws.onerror = () => {/* ignore */};
+    } catch (_) {/* ignore */}
+  }
+ 
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.style.display = 'block';
+  }
+  function hideToast() {
+    const t = document.getElementById('toast');
+    t.style.display = 'none';
+  }
+  
+  function startNewChat() {
+    // Clear chat window and history
+    const chatWindow = document.getElementById('chat-window');
+    chatWindow.innerHTML = '';
+    chatHistory = [];
+    
+    // Reset to general chat
+    currentInstanceId = null;
+    document.querySelectorAll('#instances-list li').forEach(li => li.classList.remove('active'));
+    document.getElementById('current-instance').textContent = 'General Chat';
+    
+    // Reset chat info
+    const chatInfo = document.getElementById('chat-info');
+    chatInfo.innerHTML = '<div class="info-text">General VM assistance chat. Select an instance from the sidebar to view its specific chat history.</div>';
+    
+    // Show welcome message
+    setWelcome();
+  }
+  
+  function recreateVMCard(configText) {
+    // Extract VM details from saved config text
+    const lines = configText.split('\n');
+    const plan = {};
+    lines.forEach(line => {
+      if (line.includes('Name:')) plan.name = line.split('Name: ')[1];
+      if (line.includes('OS:')) plan.os = line.split('OS: ')[1];
+      if (line.includes('Size:')) plan.size = line.split('Size: ')[1];
+      if (line.includes('Region:')) plan.region = line.split('Region: ')[1];
+      if (line.includes('Storage:')) plan.storageGb = parseInt(line.split('Storage: ')[1]);
+    });
+    
+    if (plan.name) {
+      renderVMConfirmationCard(plan);
+    }
+  }
+  
+  function logout() {
+    localStorage.clear();
+    window.location.href = 'loginsignup.html';
+  }
+</script>
+</body>
+</html>

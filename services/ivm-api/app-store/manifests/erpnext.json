@@ -1,0 +1,17 @@
+{
+  "id": "erpnext",
+  "name": "ERPNext",
+  "version": "14+",
+  "os": [
+    "ubuntu"
+  ],
+  "cpu_ram_hint": "8 vCPU / 16 GB RAM",
+  "install_time_min": 30,
+  "source": {
+    "url": "https://raw.githubusercontent.com/frappe/bench/develop/playbooks/install.py",
+    "sha256": "<sha>"
+  },
+  "install": {
+    "script": "python3 install.py --production"
+  }
+}

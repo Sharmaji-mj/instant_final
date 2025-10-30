@@ -1,0 +1,13 @@
+
+services:
+  ivm-api:
+    build: ./services/ivm-api
+    env_file:
+      - ./services/ivm-api/.env
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./services/ivm-api:/app
+      - ivm_data:/data
+volumes:
+  ivm_data:

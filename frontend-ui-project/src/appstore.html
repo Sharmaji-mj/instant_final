@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>App Store - IntelliWorks  Smart Workplace Builder</title>
+ 
+  <!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+ 
+  <style>
+    /* Palette (user requested only these colors used for accents) */
+    :root{
+      --dark:#1e3c61;   /* primary dark */
+      --teal-light:#61c4ca; /* light */
+      --teal-mid:#2c99b7; /* mid */
+      --bg: #ffffff;
+      --card-bg: #fff;
+      --muted: rgba(30,60,97,0.7);
+    }
+ 
+    /* Page layout */
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    body{margin:0;background:linear-gradient(180deg,var(--teal-light) 0%, #ffffff 120%);min-height:100vh;color:var(--dark)}
+    .app-container{display:flex;min-height:100vh}
+ 
+    /* Sidebar */
+    .sidebar{
+      width:260px;background:linear-gradient(180deg,var(--dark),var(--teal-mid));
+      color:white;padding:22px 18px;display:flex;flex-direction:column;gap:12px;
+    }
+    .sidebar-header{display:flex;align-items:center;gap:12px;font-weight:700;font-size:18px}
+    .sidebar-header i{font-size:22px;color:var(--teal-light)}
+    .nav-menu{margin-top:18px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+    .nav-menu ul{list-style:none;padding:0;margin:0}
+    .nav-menu li{margin:8px 0}
+    .nav-menu a{display:flex;gap:10px;align-items:center;text-decoration:none;color:rgba(255,255,255,0.95);padding:8px;border-radius:8px;font-size:14px}
+    .nav-menu a:hover{background:rgba(255,255,255,0.06)}
+    .nav-item.active a{background:rgba(255,255,255,0.08)}
+    .sidebar-logout{margin-top:16px}
+    .logout-btn{width:100%;background:transparent;border:1px solid rgba(255,255,255,0.12);color:white;padding:10px;border-radius:8px;cursor:pointer;font-size:14px}
+ 
+    /* Main content */
+    .main-content{flex:1;padding:28px}
+    .appstore-header{display:flex;flex-direction:column;gap:14px}
+    .header-top{display:flex;align-items:center;gap:12px}
+    .header-top h2{margin:0;font-size:22px;color:var(--dark)}
+    .search-filter-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+    .search-container{
+      display:flex;align-items:center;gap:10px;background:var(--card-bg);padding:10px 14px;border-radius:10px;box-shadow:0 6px 18px rgba(30,60,97,0.06);
+      min-width:220px;flex:1;max-width:640px;
+    }
+    .search-container input{border:0;outline:none;font-size:14px;width:100%}
+    .filter-dropdown select,.sort-select,.vm-dropdown{padding:10px 12px;border-radius:8px;border:1px solid rgba(30,60,97,0.08);background:white}
+    .vm-selection{margin-top:18px;padding:14px;border-radius:12px;background:linear-gradient(90deg, rgba(97,196,202,0.06), rgba(44,153,183,0.04));display:flex;flex-direction:column;gap:12px}
+    .vm-selector{display:flex;gap:10px;align-items:center}
+ 
+    /* Apps section */
+    .apps-section{margin-top:20px}
+    .section-header{display:flex;justify-content:space-between;align-items:center}
+    .app-grid{
+      display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:16px;
+    }
+ 
+    .app-card{
+      background:var(--card-bg);padding:16px;border-radius:12px;box-shadow:0 6px 18px rgba(30,60,97,0.06);text-align:left;display:flex;flex-direction:column;gap:10px;transition:transform .15s ease,box-shadow .15s ease;
+    }
+    .app-card:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(30,60,97,0.08)}
+    .app-card .top{display:flex;gap:12px;align-items:center}
+    .app-icon{width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid rgba(44,153,183,0.12)}
+    .app-title{font-weight:700;color:var(--dark);margin:0}
+    .app-category{font-size:12px;color:var(--muted);margin:0}
+    .app-description{font-size:13px;color:rgba(30,60,97,0.8);margin:0;line-height:1.3;flex:1}
+    .card-actions{display:flex;gap:10px;align-items:center;justify-content:space-between}
+    .install-btn{
+      background:linear-gradient(90deg,var(--teal-mid),var(--teal-light));
+      border:none;color:white;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:600;display:inline-flex;gap:8px;align-items:center
+    }
+    .details-btn{background:transparent;border:1px solid rgba(30,60,97,0.08);padding:8px 10px;border-radius:10px;cursor:pointer}
+ 
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+    .modal{background:white;border-radius:12px;max-width:840px;width:100%;padding:20px;box-shadow:0 30px 80px rgba(30,60,97,0.2);color:var(--dark)}
+    .modal-header{display:flex;gap:12px;align-items:center}
+    .modal-actions{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+ 
+    /* Responsive */
+    @media (max-width:900px){
+      .sidebar{display:none}
+      .app-container{flex-direction:column}
+      .main-content{padding:18px}
+    }
+</style>
+</head>
+<body>
+<div class="app-container">
+<!-- Sidebar -->
+<aside class="sidebar" aria-label="sidebar">
+<div class="sidebar-header">
+<i class="fas fa-cloud"></i>
+<span>IntelliWorks  Smart Workplace Builder
+ </span>
+</div>
+ 
+      <nav class="nav-menu">
+<ul>
+<li class="nav-item"><a href="dashboard.html"><i class="fas fa-server"></i><span>Dashboard</span></a></li>
+<li class="nav-item"><a href="chat.html"><i class="fas fa-comments"></i><span>Chat Assistant</span></a></li>
+<li class="nav-item active"><a href="appstore.html"><i class="fas fa-th-large"></i><span>App Store</span></a></li>
+<li class="nav-item"><a href="costs.html"><i class="fas fa-chart-line"></i><span>Cost Tracker</span></a></li>
+<li class="nav-item"><a href="users.html"><i class="fas fa-user-shield"></i><span>License Manager</span></a></li>
+<li class="nav-item"><a href="notifications.html"><i class="fas fa-bell"></i><span>Notifications</span></a></li>
+</ul>
+ 
+        <div class="sidebar-logout">
+<button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+</div>
+</nav>
+</aside>
+ 
+    <!-- Main -->
+<main class="main-content">
+<section class="view active">
+<div class="appstore-header">
+<div class="header-top">
+<h2><i class="fas fa-store" style="color:var(--teal-mid);margin-right:8px"></i> App Store</h2>
+</div>
+ 
+          <div class="search-filter-bar">
+<div class="search-container" role="search" aria-label="Search apps">
+<i class="fas fa-search" style="color:var(--muted)"></i>
+<input id="search-input" type="text" placeholder="Search applications..." />
+</div>
+ 
+            <div style="display:flex;gap:10px;align-items:center">
+<select id="category-filter" class="category-filter">
+<option value="">All Categories</option>
+<option>Development</option>
+<option>Productivity</option>
+<option>Database</option>
+<option>Security</option>
+<option>Business</option>
+</select>
+ 
+              <select id="sort-select" class="sort-select">
+<option value="popularity">Sort by Popularity</option>
+<option value="name">Sort by Name</option>
+<option value="publisher">Sort by Publisher</option>
+<option value="price">Sort by Price</option>
+</select>
+</div>
+</div>
+</div>
+ 
+        <!-- VM selection -->
+<div class="vm-selection" aria-label="VM selection">
+<h3 style="margin:0;color:var(--dark)"><i class="fas fa-server" style="color:var(--teal-mid);margin-right:8px"></i> Select Target VM</h3>
+<div class="vm-selector">
+<select id="target-vm" class="vm-dropdown">
+<option value="">Select Virtual Machine...</option>
+<option value="vm-001">VM-001 (Windows Server 2022)</option>
+<option value="vm-002">VM-002 (Ubuntu 20.04)</option>
+<option value="vm-003">VM-003 (Windows 11 Pro)</option>
+</select>
+<button class="refresh-vm-btn" title="Refresh VM list" onclick="refreshVMs()">
+<i class="fas fa-sync-alt" style="color:var(--dark)"></i>
+</button>
+</div>
+</div>
+ 
+        <!-- Apps -->
+<div class="apps-section">
+<div class="section-header">
+<h3 style="margin:0;color:var(--dark)">Available Applications</h3>
+<div style="display:flex;gap:10px;align-items:center">
+<span style="font-size:13px;color:var(--muted)">Showing <span id="results-count">0</span> apps</span>
+</div>
+</div>
+ 
+          <div class="app-grid" id="app-grid" aria-live="polite">
+<!-- populated by JS -->
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Modal -->
+<div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+<div class="modal" id="modal">
+<div class="modal-header">
+<img id="modal-icon" src="" alt="" style="width:80px;height:80px;border-radius:12px;object-fit:cover;border:2px solid rgba(44,153,183,0.12)" crossorigin="anonymous"/>
+<div>
+<h3 id="modal-title" style="margin:0;color:var(--dark)"></h3>
+<p id="modal-category" style="margin:6px 0 0;color:var(--muted);font-size:13px"></p>
+</div>
+</div>
+ 
+      <div style="margin-top:14px">
+<p id="modal-desc" style="color:rgba(30,60,97,0.9);line-height:1.4"></p>
+</div>
+ 
+      <div class="modal-actions">
+<button class="install-btn" id="modal-install"><i class="fas fa-download"></i> Install</button>
+<button class="details-btn" id="modal-close">Close</button>
+</div>
+</div>
+</div>
+ 
+  <script>
+    // Replace with your actual S3 JSON file URL:
+    const S3_JSON_URL = "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/app_list.json";
+ 
+    const appGrid = document.getElementById('app-grid');
+    const searchInput = document.getElementById('search-input');
+    const categoryFilter = document.getElementById('category-filter');
+    const sortSelect = document.getElementById('sort-select');
+    const resultsCount = document.getElementById('results-count');
+ 
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalIcon = document.getElementById('modal-icon');
+    const modalCategory = document.getElementById('modal-category');
+    const modalInstall = document.getElementById('modal-install');
+    const modalClose = document.getElementById('modal-close');
+ 
+    let apps = []; // loaded apps
+    let filteredApps = [];
+ 
+    // Sample fallback apps (used if fetch fails)
+    const FALLBACK_APPS = [
+
+  {
+
+    "name": "7-Zip",
+
+    "category": "Development",
+
+    "description": "A free and open-source file archiver with a high compression ratio.",
+
+    "icon": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app-icons/7zip.png",
+
+    "downloadUrl": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/7zip-installer.exe",
+
+    "publisher": "Igor Pavlov",
+
+    "price": "Free"
+
+  },
+
+  {
+
+    "name": "Notepad++",
+
+    "category": "Productivity",
+
+    "description": "A powerful open-source text and code editor supporting multiple programming languages.",
+
+    "icon": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app-icons/notepad.png",
+
+    "downloadUrl": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/notepadpp-setup.exe",
+
+    "publisher": "Don Ho",
+
+    "price": "Free"
+
+  },
+
+  {
+
+    "name": "Anaconda3 (Python Distribution)",
+
+    "category": "Development",
+
+    "description": "A distribution of Python and R for scientific computing and data science, including popular libraries like NumPy and Pandas.",
+
+    "icon": "fab fa-python",
+
+    "downloadUrl": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/anaconda3-installer.exe",
+
+    "publisher": "Anaconda Inc.",
+
+    "price": "Free"
+
+  },
+
+  {
+
+    "name": "SciPy Wheel (Python Package)",
+
+    "category": "Libraries",
+
+    "description": "A Python library used for scientific and technical computing, including optimization, integration, and signal processing.",
+
+    "icon": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app-icons/scipy.png",
+
+    "downloadUrl": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/scipy.whl",
+
+    "publisher": "SciPy Developers",
+
+    "price": "Free"
+
+  },
+
+  {
+
+    "name": "CFFI Backend (Python Dependency)",
+
+    "category": "Libraries",
+
+    "description": "A Foreign Function Interface for calling C code from Python, required by several scientific libraries.",
+
+    "icon": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app-icons/python.png",
+
+    "downloadUrl": "https://mj-app-store-prod.s3.eu-central-1.amazonaws.com/app/cffi.whl",
+
+    "publisher": "Python Software Foundation",
+
+    "price": "Free"
+
+  }
+
+];
+ 
+    // Initialize - try to fetch apps.json from S3
+    async function loadApps(){
+      try{
+        const res = await fetch(S3_JSON_URL, {cache:'no-cache'});
+        if(!res.ok) throw new Error('Network response not ok');
+        const data = await res.json();
+        if(!Array.isArray(data)) throw new Error('Invalid JSON shape');
+        apps = data;
+      }catch(err){
+        console.warn('Could not load apps.json from S3. Using fallback sample.', err);
+        apps = FALLBACK_APPS;
+      }
+      applyFilters();
+    }
+    // Render apps to grid
+    function renderApps(list){
+      filteredApps = list; // Store for button event handlers
+      appGrid.innerHTML = '';
+      resultsCount.textContent = list.length;
+      if(list.length === 0){
+        appGrid.innerHTML = '<div style="grid-column:1/-1;padding:24px;border-radius:12px;background:rgba(255,255,255,0.9);text-align:center">No apps found</div>';
+        return;
+      }
+      list.forEach((app, idx)=>{
+        console.log('App icon URL:', app.icon);
+        const card = document.createElement('div');
+        card.className = 'app-card';
+        card.innerHTML = `
+<div class="top">
+<img src="${app.icon||''}" class="app-icon" alt="${escapeHtml(app.name)}" crossorigin="anonymous" onerror="console.log('Failed to load:', this.src); this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+<div class="app-icon-fallback" style="display:none; width:64px; height:64px; background:var(--teal-mid); color:white; border-radius:12px; align-items:center; justify-content:center; font-weight:bold; font-size:24px; border:2px solid rgba(44,153,183,0.12);">${escapeHtml(app.name.charAt(0))}</div>
+<div style="flex:1">
+<h4 class="app-title">${escapeHtml(app.name)}</h4>
+<p class="app-category">${escapeHtml(app.category || '')} • ${escapeHtml(app.publisher || '')}</p>
+</div>
+</div>
+<p class="app-description">${escapeHtml(app.description || '')}</p>
+<div class="card-actions">
+<div style="display:flex;gap:8px">
+<button class="install-btn" data-idx="${idx}"><i class="fas fa-download"></i> Install</button>
+<button class="details-btn" data-idx="${idx}">Details</button>
+</div>
+<div style="display:flex;align-items:center;color:var(--muted);font-size:13px">Free</div>
+</div>
+        `;
+        appGrid.appendChild(card);
+      });
+ 
+      // wire up buttons
+      document.querySelectorAll('.install-btn').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const idx = Number(btn.getAttribute('data-idx'));
+          const app = filteredApps[idx];
+          console.log('Install clicked:', idx, app);
+          
+          const downloadUrl = app.downloadUrl || app.url;
+          if(!app || !downloadUrl){ 
+            console.error('No download URL for app:', app);
+            alert('No download URL available for this app'); 
+            return; 
+          }
+          console.log('Opening URL:', downloadUrl);
+          window.open(downloadUrl, '_blank');
+        });
+      });
+ 
+      document.querySelectorAll('.details-btn').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const idx = Number(btn.getAttribute('data-idx'));
+          openModal(filteredApps[idx]);
+        });
+      });
+    }
+ 
+    // Simple sanitizers for injected content (basic)
+    function escapeHtml(s){
+      if(!s) return '';
+      return String(s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m];});
+    }
+    function escapeAttr(s){
+      if(!s) return '';
+      return String(s).replace(/"/g,'&quot;');
+    }
+ 
+    // Filters and search
+    function applyFilters(){
+      const q = searchInput.value.trim().toLowerCase();
+      const category = categoryFilter.value;
+      const sortBy = sortSelect.value;
+ 
+      filteredApps = apps.filter(a=>{
+        const matchesQ = q === '' || (a.name && a.name.toLowerCase().includes(q)) || (a.description && a.description.toLowerCase().includes(q)) || (a.publisher && a.publisher.toLowerCase().includes(q));
+        const matchesCategory = category === '' || (a.category && a.category === category);
+        return matchesQ && matchesCategory;
+      });
+ 
+      // simple sorts
+      if(sortBy === 'name'){
+        filteredApps.sort((x,y)=> (x.name||'').localeCompare(y.name||''));
+      } else if(sortBy === 'publisher'){
+        filteredApps.sort((x,y)=> (x.publisher||'').localeCompare(y.publisher||''));
+      } else if(sortBy === 'price'){
+        // assuming price field; keep as-is (free first)
+      } else {
+        // popularity default - keep original order
+      }
+ 
+      renderApps(filteredApps);
+    }
+    function openModal(app){
+      if(!app) return;
+      modalTitle.textContent = app.name || 'App';
+      modalDesc.textContent = app.description || '';
+      modalCategory.textContent = (app.category || '') + (app.publisher ? ' • ' + app.publisher : '');
+      modalIcon.src = app.icon || '';
+      modalInstall.onclick = ()=> window.open(app.downloadUrl || '#','_blank');
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e)=>{
+      if(e.target === modalBackdrop) closeModal();
+    });
+ 
+    // Search and filters listeners
+    searchInput.addEventListener('input', debounce(applyFilters, 220));
+    categoryFilter.addEventListener('change', applyFilters);
+    sortSelect.addEventListener('change', applyFilters);
+ 
+    // Utility: debounce
+    function debounce(fn, wait){
+      let t;
+      return (...args)=>{ clearTimeout(t); t = setTimeout(()=>fn(...args), wait); }
+    }
+ 
+    // VM refresh stub
+    function refreshVMs(){
+      alert('VM list refreshed (stub). Replace with real API.');
+    }
+ 
+    function logout(){
+      localStorage.clear();
+      window.location.href = 'loginsignup.html';
+    }
+ 
+    // start
+    loadApps();
+</script>
+</body>
+</html>
